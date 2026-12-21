@@ -1,6 +1,6 @@
 # 📦 AssetFlow - Enterprise Asset & Resource Management System
 
-> Odoo Hackathon 2026 Submission
+> Odoo Hackathon 2026 prototype for Odoo 18.0
 
 AssetFlow is an Enterprise Asset & Resource Management System designed to help organizations efficiently manage their physical assets, shared resources, maintenance workflows, and audit processes through a centralized ERP platform.
 
@@ -218,7 +218,7 @@ KPIs
 - Maintenance Report
 - Audit Report
 - Booking Report
-- Export CSV
+- The AssetFlow wizard generates reports; a dedicated CSV export is not implemented.
 
 ---
 
@@ -383,6 +383,15 @@ Rules
 
 ---
 
+# Local Setup
+
+1. Start Odoo 18.0 with PostgreSQL and create a local test database. Enable demo data if you want the sample records shipped by this addon.
+2. Clone this repository. Add the repository root (the directory containing `asset_flow/`) to Odoo's add-ons path, preserving your existing Odoo add-on directories.
+3. In Odoo, enable developer mode, update the Apps list, then install **AssetFlow**. If updating an existing install, upgrade the addon to add the new maintenance state field.
+4. Open the **AssetFlow** menu. Create a department, employee, category, and one asset if you started without demo data. Mark an asset as **Shared/Bookable** to try the resource calendar.
+
+The maintenance workflow restores the prior asset status when the last active request ends. Records already in maintenance before the upgrade may not have a saved prior status; verify and correct them manually rather than assuming the asset is available.
+
 # 🎯 Demo Flow
 
 1. Login
@@ -397,7 +406,7 @@ Rules
 10. Book Meeting Room
 11. Run Audit
 12. View Dashboard
-13. Export Report
+13. Generate Report
 
 ---
 
