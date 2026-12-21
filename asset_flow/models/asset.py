@@ -43,6 +43,11 @@ class AssetFlowAsset(models.Model):
         required=True,
         tracking=True,
     )
+    pre_maintenance_state = fields.Char(
+        copy=False,
+        readonly=True,
+        help="Asset state recorded before the current maintenance work began.",
+    )
     location = fields.Char(tracking=True)
     purchase_date = fields.Date()
     purchase_value = fields.Monetary(currency_field="currency_id")
