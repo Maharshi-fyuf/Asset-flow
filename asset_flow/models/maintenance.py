@@ -2,6 +2,9 @@ from odoo import fields, models
 from odoo.exceptions import ValidationError
 
 
+ACTIVE_MAINTENANCE_STATES = ("approved", "assigned", "in_progress")
+
+
 class AssetFlowMaintenance(models.Model):
     _name = "asset.flow.maintenance"
     _description = "AssetFlow Maintenance"
@@ -77,8 +80,10 @@ class AssetFlowMaintenance(models.Model):
     def action_approve(self):
         for req in self:
             req.state = "approved"
-            if req.asset_id:
-                req.asset_id.action_set_maintenance()
+            asset = req.asset_id
+            if asset and asset.state != "maintenance":
+                asset.pre_maintenance_state = asset.state
+                asset.action_set_maintenance()
 
     def action_assign(self):
         for req in self:
@@ -92,11 +97,36 @@ class AssetFlowMaintenance(models.Model):
 
     def action_resolve(self):
         for req in self:
+            was_active = req.state in ACTIVE_MAINTENANCE_STATES
             req.state = "resolved"
             req.resolved_date = fields.Datetime.now()
-            if req.asset_id:
-                req.asset_id.action_make_available()
+            if was_active:
+                req._restore_asset_after_maintenance()
 
     def action_cancel(self):
         for req in self:
+            was_active = req.state in ACTIVE_MAINTENANCE_STATES
             req.state = "cancelled"
+            if was_active:
+                req._restore_asset_after_maintenance()
+
+    def _restore_asset_after_maintenance(self):
+        self.ensure_one()
+        asset = self.asset_id
+        if not asset:
+            return
+
+        # Record rules can hide another department's request. Check existence only;
+        # the asset update still uses the caller's normal access rights.
+        if self.sudo().search_count([
+            ("asset_id", "=", asset.id),
+            ("state", "in", ACTIVE_MAINTENANCE_STATES),
+        ], limit=1):
+            return
+
+        previous_state = asset.pre_maintenance_state
+        if previous_state:
+            values = {"pre_maintenance_state": False}
+            if asset.state == "maintenance":
+                values["state"] = previous_state
+            asset.write(values)
